@@ -1,0 +1,37 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A00000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2610;}; buildConfigurationList = A00000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = de; knownRegions = (de,Base); mainGroup = A00000000000000000000003; productRefGroup = A00000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000005,);};
+  A00000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000006,A00000000000000000000007,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A00000000000000000000003 = {isa = PBXGroup; children = (B00000000000000000000001,B00000000000000000000002,B00000000000000000000003,B00000000000000000000004,B00000000000000000000005,B00000000000000000000006,B00000000000000000000007,B00000000000000000000008,A00000000000000000000004,); sourceTree = "<group>";};
+  A00000000000000000000004 = {isa = PBXGroup; children = (A00000000000000000000008,);name = Products;sourceTree = "<group>";};
+  A00000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000009; buildPhases = (A00000000000000000000010,A00000000000000000000011,); buildRules = (); dependencies = (); name = Formica; productName = Formica; productReference = A00000000000000000000008; productType = "com.apple.product-type.application";};
+  A00000000000000000000006 = {isa = XCBuildConfiguration;buildSettings = {SWIFT_OPTIMIZATION_LEVEL="-Onone";SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG;ONLY_ACTIVE_ARCH=YES;};name=Debug;};
+  A00000000000000000000007 = {isa = XCBuildConfiguration;buildSettings = {SWIFT_OPTIMIZATION_LEVEL="-O";};name=Release;};
+  A00000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Formica.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  A00000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000012,A00000000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A00000000000000000000010 = {isa = PBXSourcesBuildPhase;buildActionMask = 2147483647;files=(C00000000000000000000001,C00000000000000000000002,C00000000000000000000003,C00000000000000000000004,C00000000000000000000005,);runOnlyForDeploymentPostprocessing=0;};
+  A00000000000000000000011 = {isa = PBXResourcesBuildPhase;buildActionMask = 2147483647;files=(C00000000000000000000006,C00000000000000000000007,);runOnlyForDeploymentPostprocessing=0;};
+  A00000000000000000000012 = {isa = XCBuildConfiguration;baseConfigurationReference=B00000000000000000000008;buildSettings={};name=Debug;};
+  A00000000000000000000013 = {isa = XCBuildConfiguration;baseConfigurationReference=B00000000000000000000008;buildSettings={};name=Release;};
+  B00000000000000000000001 = {isa=PBXFileReference;lastKnownFileType=sourcecode.swift;path=Sources/App.swift;sourceTree="<group>";};
+  B00000000000000000000002 = {isa=PBXFileReference;lastKnownFileType=sourcecode.swift;path=Sources/Network.swift;sourceTree="<group>";};
+  B00000000000000000000003 = {isa=PBXFileReference;lastKnownFileType=sourcecode.swift;path=Sources/Model.swift;sourceTree="<group>";};
+  B00000000000000000000004 = {isa=PBXFileReference;lastKnownFileType=sourcecode.swift;path=Sources/Scene.swift;sourceTree="<group>";};
+  B00000000000000000000005 = {isa=PBXFileReference;lastKnownFileType=sourcecode.swift;path=Sources/Report.swift;sourceTree="<group>";};
+  C00000000000000000000001 = {isa=PBXBuildFile;fileRef=B00000000000000000000001;};
+  C00000000000000000000002 = {isa=PBXBuildFile;fileRef=B00000000000000000000002;};
+  C00000000000000000000003 = {isa=PBXBuildFile;fileRef=B00000000000000000000003;};
+  C00000000000000000000004 = {isa=PBXBuildFile;fileRef=B00000000000000000000004;};
+  C00000000000000000000005 = {isa=PBXBuildFile;fileRef=B00000000000000000000005;};
+  C00000000000000000000006 = {isa=PBXBuildFile;fileRef=B00000000000000000000006;};
+  C00000000000000000000007 = {isa=PBXBuildFile;fileRef=B00000000000000000000007;};
+  B00000000000000000000006 = {isa=PBXFileReference;lastKnownFileType=folder;path=Scene;sourceTree="<group>";};
+  B00000000000000000000007 = {isa=PBXFileReference;lastKnownFileType=folder.assetcatalog;path=Assets.xcassets;sourceTree="<group>";};
+  B00000000000000000000008 = {isa=PBXFileReference;lastKnownFileType=text.xcconfig;path=Formica.xcconfig;sourceTree="<group>";};
+ };
+ rootObject = A00000000000000000000001;
+}

@@ -1,0 +1,24 @@
+[Unit]
+Description=Formica private iPhone API
+After=formica.service tailscaled.service
+Wants=formica.service tailscaled.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/formica
+EnvironmentFile=/etc/formica-app.env
+RuntimeDirectory=formica-app
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/node /home/pi/formica/deploy/formica-app.mjs
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

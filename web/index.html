@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Formica · Gesamtanlage</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script defer src="/lucide.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="-25 -29 50 58" width="36" height="42" aria-hidden="true">
+        <g fill="currentColor"><ellipse cy="-13" rx="6" ry="5.8"/><ellipse cy="-2" rx="4.3" ry="6"/><ellipse cy="15" rx="7.5" ry="10"/><circle cy="5" r="2.8"/></g>
+        <g stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="legs" d="M3 -15 L8 -23 15 -26 M2 -5 L11 -9 14 -16 19 -18 M3 -2 L13 -3 21 3 M2 1 L11 8 13 19 18 23"/><use href="#legs" transform="scale(-1 1)"/></g>
+      </svg>Formica
+    </div>
+    <nav aria-label="Bereiche">
+      <button data-tab="home" class="selected"><i data-lucide="panels-top-left"></i>Terrarium</button>
+      <button data-tab="care"><i data-lucide="sprout"></i>Pflege<span id="alert" hidden></span></button>
+      <button data-tab="report" hidden><i data-lucide="sunrise"></i>Bericht</button>
+      <button data-tab="log"><i data-lucide="book-open"></i>Tagebuch</button>
+    </nav>
+    <div class="clock"><span id="live"></span><time></time></div>
+  </header>
+  <main>
+    <section class="viewer">
+      <div class="scene" id="scene">
+        <div class="world">
+          <button id="marker" title="Königin ansehen" aria-label="Königin ansehen"></button>
+        </div>
+        <div id="sceneName">Gesamtanlage</div>
+        <div id="broodViews" role="group" aria-label="Brut beobachten" hidden>
+          <button data-stage="0">Eier</button>
+          <button data-stage="1">Larven</button>
+          <button data-stage="2">Puppen</button>
+          <button data-stage="care">Brutpflege</button>
+        </div>
+        <div class="tools">
+          <button id="orbit" title="Kamera drehen durch Ziehen" aria-label="Kamera drehen" aria-pressed="false"><i data-lucide="orbit"></i></button>
+          <button id="minus" aria-label="Verkleinern" title="Verkleinern"><i data-lucide="minus"></i></button>
+          <button id="scale" title="Ansicht zurücksetzen">1×</button>
+          <button id="plus" aria-label="Vergrößern" title="Vergrößern"><i data-lucide="plus"></i></button>
+          <button id="expand" aria-label="Vollbild" title="Vollbild"><i data-lucide="maximize"></i></button>
+        </div>
+      </div>
+      <div class="views" aria-label="Kameraansichten">
+        <button data-view="wald" class="active"><i data-lucide="panels-top-left"></i>Übersicht</button>
+        <button data-view="nest"><i data-lucide="crown"></i>Königin</button>
+        <button data-view="nursery"><i data-lucide="egg"></i>Brutkammer</button>
+        <button data-view="tube"><i data-lucide="route"></i>Rampen</button>
+        <button data-view="feed"><i data-lucide="apple"></i>Futter</button>
+        <button data-view="water"><i data-lucide="droplets"></i>Tränke</button>
+      </div>
+      <div class="extra">
+        <button id="follow" data-view="follow"><i data-lucide="scan-eye"></i>Sammlerin folgen</button>
+        <button id="scout" aria-pressed="false"><i data-lucide="compass"></i>Erkundung</button>
+        <button id="trails" aria-pressed="false"><i data-lucide="route"></i>Duftspuren</button>
+        <button id="modules" data-tab="modules" hidden><i data-lucide="boxes"></i>Becken</button>
+        <button id="preview" aria-pressed="false"><i data-lucide="eye"></i>Große Kolonie</button>
+      </div>
+      <p id="trail-note" hidden></p>
+      <div id="observer" hidden></div>
+      <p class="controls">Scrollen zum Zoomen · Ziehen zum Verschieben · Rechts ziehen zum Drehen · Doppelklick zum Fokussieren</p>
+    </section>
+    <aside id="panel" aria-live="polite"><p>Terrarium wird geladen …</p></aside>
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

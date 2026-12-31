@@ -1,0 +1,17 @@
+node_modules/
+data/
+.DS_Store
+tmp/
+output/
+.env
+.env.*
+*.log
+*.bak
+*.pem
+*.p12
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+DerivedData/
+Apple/Local.xcconfig
+Apple/Device.local

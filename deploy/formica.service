@@ -1,0 +1,23 @@
+[Unit]
+Description=Formica Waldterrarium
+After=local-fs.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/formica
+RuntimeDirectory=formica
+RuntimeDirectoryMode=0700
+Environment=FORMICA_SOCKET=/run/formica/server.sock
+Environment=FORMICA_REQUIRE_SAVE=1
+ExecStart=/usr/bin/node server.js
+Restart=always
+NotifyAccess=all
+WatchdogSec=180s
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
