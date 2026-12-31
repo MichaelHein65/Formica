@@ -10,7 +10,7 @@ One queen and twenty workers move into your virtual woodland terrarium. You prov
 
 ## Explore the nest
 
-You need a computer with Node.js 18 or later, npm and a browser with WebGL 2. A Raspberry Pi is optional. The app is in German. The [English user guide](docs/User-guide.md) explains the controls using the names you’ll see on screen.
+You need a computer with Node.js 18 or later, npm and a browser with WebGL 2. A Raspberry Pi is optional. Use the **globe** at the top to switch from **Deutsch** to **English**. The browser, Mac app and iPhone app each remember your choice. [Explore the controls](docs/User-guide.md).
 
 [Download the ZIP](https://github.com/MichaelHein65/Formica/archive/refs/heads/main.zip), extract it and start with `npm ci` in the project directory. If you have Git, run all four commands instead.
 
@@ -21,23 +21,23 @@ npm ci
 npm run demo
 ```
 
-Open the **[demo colony](http://127.0.0.1:48974)**. It has two days of history, developing brood and a drop of sugar on the moss. Open **Bericht** (Report) to see your first readings. Press Ctrl+C in the terminal to stop the demo and discard its temporary data.
+Open the **[demo colony](http://127.0.0.1:48974)**. It has two days of history, developing brood and a drop of sugar on the moss. Open **Report** to see your first readings. Press Ctrl+C in the terminal to stop the demo and discard its temporary data.
 
-To **keep a colony**, run `npm start` in a fresh clone, open the **[local terrarium](http://127.0.0.1:4173)** and select **Kolonie gründen** (Start a colony). The save file and observation archive live in `data/`. When you restart your computer, Formica catches up on the time that passed. There’s no automatic feeding or watering.
+To **keep a colony**, run `npm start` in a fresh clone, open the **[local terrarium](http://127.0.0.1:4173)** and select **Start a colony**. The save file and observation archive live in `data/`. When you restart your computer, Formica catches up on the time that passed. There’s no automatic feeding or watering.
 
-![The web demo with the woodland tank, meadow and colony status](docs/bilder/start.jpg)
+![The web demo with the woodland tank, meadow and colony status](docs/bilder/en/start.jpg)
 
 ## Follow an egg
 
-In the report, open **Vom Ei zur Sammlerin** (From egg to forager) and bookmark an egg. The camera will show you where it is. If a worker carries it away, the report records which chamber she chose. Once an adult emerges, you can follow her around the nest.
+In the report, open **From egg to forager** and bookmark an egg. The camera will show you where it is. If a worker carries it away, the report records which chamber she chose. Once an adult emerges, you can follow her around the nest.
 
 | Eggs | Larvae | Pupae |
 | --- | --- | --- |
 | ![Eggs on the chamber floor](docs/bilder/eier.jpg) | ![Workers tending larvae](docs/bilder/larve.jpg) | ![Cocoons in the pupal chamber](docs/bilder/puppen.jpg) |
 
-- **Pflege** (Care) shows what’s running low. Compare the food dish with the supplies the foragers have already brought home.
-- **Kammerklima** (Chamber climate) shows how moisture spreads after misting. Compare two chambers in the report.
-- **Große Kolonie** (Large colony) opens a separate preview with 80 workers. Select **Ausbau mit 250 ansehen** (Preview expansion with 250 workers) to explore the heath.
+- **Care** shows what’s running low. Compare the food dish with the supplies the foragers have already brought home.
+- **Chamber climate** shows how moisture spreads after misting. Compare two chambers in the report.
+- **Large colony** opens a separate preview with 80 workers. Select **Preview expansion with 250 workers** to explore the heath.
 
 ![Expansion preview with woodland, meadow and heath tanks](docs/bilder/gesamt.jpg)
 
@@ -77,7 +77,7 @@ You might want to keep the colony on your laptop or turn an old tablet into a ki
 | Storage and server | [storage.js](storage.js), [server.js](server.js), [deploy](deploy) |
 | Optional Apple clients | [Apple](Apple), [Local configuration](docs/Setup.md#apple-clients) |
 
-`npm test` checks the simulation, server and storage. `npm run test:ui` and `npm run test:report` use installed Chrome and temporary saves. With the development dependencies installed, run `node scripts/handbook.mjs` to rebuild the English [HTML handbook](docs/Handbook.html) and PDF. The German edition uses `node scripts/handbuch.mjs`.
+`npm test` checks the simulation, server and storage. `npm run test:ui`, `npm run test:report` and `npm run test:language` use installed Chrome and temporary saves. With the development dependencies installed, run `node scripts/handbook.mjs` to rebuild the English [HTML handbook](docs/Handbook.html) and PDF. The German edition uses `node scripts/handbuch.mjs`.
 
 A fresh clone runs locally. If `data/pi-host` exists, the web server acts as an SSH client. For isolated tests set `FORMICA_SAVE` to a separate file and choose a different port. Keep the local service on the loopback address. Keep credentials, backups and device settings out of your repository.
 

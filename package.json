@@ -10,7 +10,8 @@
     "demo": "node demo.js",
     "test:report": "node test/report-view.js",
     "test": "node --test test/*.test.js",
-    "test:ui": "node test/view.js"
+    "test:ui": "node test/view.js",
+    "test:language": "node test/language.js"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",

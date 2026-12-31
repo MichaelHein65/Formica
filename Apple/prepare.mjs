@@ -1,7 +1,10 @@
-import {readFileSync as read,copyFileSync as copy} from 'node:fs'
+import english from '../web/en.js'
+import {writeFileSync as write,readFileSync as read,copyFileSync as copy} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {build} from '../output/apps/tools/node_modules/esbuild/lib/main.js'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
+// Ship the same translations to SwiftUI and the embedded browser.
+write('Apple/Scene/en.json',JSON.stringify(english,null,2)+'\n')
 // WKWebView treats independent file: URLs as opaque origins for WebGL.
 // Use exact original PNG bytes as same-document sources for texture uploads.
 const textures=Object.fromEntries(['soil','bark','moss'].map(name=>

@@ -216,3 +216,15 @@ main:has(#report) .viewer{position:sticky;top:14px}
 @media(max-width:760px){nav button{padding:0 6px;font-size:12px;gap:4px}nav button svg.lucide{display:none}}
 #report .jump{font-size:13px;font-weight:650;color:var(--gold);padding:4px 0}
 @media(max-width:440px){header:has(#live) .clock{gap:4px}time{padding-left:6px}#live{font-size:11px}}
+
+.language{display:inline-flex;align-items:center;gap:4px;padding:0 6px 0 10px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--gold);position:relative}
+.language select{margin:0;width:auto;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:38px;padding:0 4px 0 0}
+.language option{color:var(--paper);background:var(--panel)}
+.language svg.lucide{width:16px;pointer-events:none}
+.language:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+html:lang(en) .scene.preview #sceneName:before{content:"Preview · "}
+@media(max-width:1210px){header{padding-inline:3vw}nav{gap:4px}nav button{padding-inline:9px}.clock{gap:10px}.clock time{display:none}}
+@media(min-width:641px) and (max-width:925px){header{flex-wrap:wrap;height:auto;padding-top:10px}nav{order:3;justify-content:center;width:100%;height:50px}}
+@media(max-width:490px){.clock{flex-wrap:wrap;justify-content:flex-end;max-width:55%}.language{padding-left:6px;gap:2px}.language svg.lucide{width:14px}.language select{min-height:35px}.brand{gap:5px}}
+@media(max-width:455px){.clock #live{font-size:10px}.clock{flex-direction:column-reverse;align-items:flex-end}.brand{align-self:flex-start}}
+@media(max-width:360px){nav button{padding-inline:3px;font-size:11px}}

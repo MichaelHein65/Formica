@@ -72,4 +72,4 @@ FORMICA_SERVER = your-private-host.example:12443
 
 Set `FORMICA_OWNER` in `/etc/formica-app.env` on the server. The gateway relies on Tailscale Serve for identity verification. The iPhone needs access to a private HTTPS endpoint. Select your device in Xcode to install directly. The optional `Apple/install-iphone.command` script reads the device ID from `FORMICA_DEVICE` or `Apple/Device.local`. [Original setup and test notes in German](../Konzept/Apple-Apps.md)
 
-A bundled renderer is in `Apple/Scene/`. After changing the 3D sources, install the build tool with `npm install --prefix output/apps/tools --no-audit --no-fund esbuild@0.25.12` and run `node Apple/prepare.mjs`.
+A bundled renderer is in `Apple/Scene/`. The web client and both Apple apps share [the English translations](../web/en.js). After changing the translations or 3D sources, install the build tool with `npm install --prefix output/apps/tools --no-audit --no-fund esbuild@0.25.12` and run `node Apple/prepare.mjs`.

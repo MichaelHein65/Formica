@@ -1,3 +1,4 @@
+import {t,locale,num as fmt} from './i18n.js'
 import {galleries,digWork} from './modules.js'
 import {createFrame} from './render.js'
 import * as T from './three.module.js'
@@ -53,7 +54,7 @@ function updateLabels(name){
   $('#broodViews').hidden=name!=='nursery'
   $('#observer').hidden=name!=='follow' || !state?.ants || preview
   $('#scout').setAttribute('aria-pressed',String(name==='follow' && scoutMode))
-  $('#sceneName').textContent=views[name]?.[0]||'Freie Kamera'
+  $('#sceneName').textContent=t(views[name]?.[0])||t('Freie Kamera')
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name))
 }
 function bestWorker(scout) {
@@ -70,10 +71,16 @@ function bestWorker(scout) {
   }
   return choice
 }
-const fmt=v=>v.toFixed(1).replace('.',',')
+
 function roomLabel(id){
   const c=state?.chambers?.[id]
-  return c?names[id]+' · '+fmt(c.temp)+' °C · '+fmt(c.moisture)+' %':names[id]
+  return c?t(names[id])+' · '+fmt(c.temp)+' °C · '+fmt(c.moisture)+' %':t(names[id])
+}
+const webglError='Die 3D-Ansicht benötigt WebGL 2. Aktiviere die Grafikbeschleunigung im Browser.'
+export function localizeScene(){
+  $('#sceneName').textContent=focusKey==='room'?roomLabel(roomId):t(views[focusKey]?.[0]||'Freie Kamera')
+  lastObservation=''
+  if(world.querySelector('p'))world.querySelector('p').textContent=t(webglError)
 }
 export function focus(name,id) {
   if(name==='room'){
@@ -244,21 +251,21 @@ function draw(now) {
     const {p,returning,walking,load,speed,resting,job,where}=workerAt(preview?{...state,ants:null,runs:undefined}:state,follow,time)
     if(a) {
       const age=Math.max(0,(time-a.born)/86400000)
-      const location=names[where] || (p[1]<0?'Nest':p[0]<7?'Waldterrarium':p[0]>=64?'Heidearena':p[0]>52?'Heideübergang':p[0]>19?'Wiesenarena':'Röhre')
-      const msg='Arbeiterin '+a.id+' · '+location+' · '+(age<1?Math.floor(age*24)+' Std.':Math.floor(age)+' Tage')+(a.entered?' seit Einzug':' seit erfasstem Beginn')+' · '+a.experience+' Ausflüge'+
-        ' · Energie '+Math.round(a.energy*100)+' % · Hunger '+Math.round(a.hunger*100)+' % · Erkundungsneigung '+Math.round(a.curiosity*100)+' %'+
-        ' · Kropf '+Math.round(a.crop*80)+' %'+(a.knowsDish?' · Schale bekannt':'')+(a.knowsDrop?' · Moosweg bekannt':'')
+      const location=t(names[where]) || (p[1]<0?'Nest':p[0]<7?t('Waldterrarium'):p[0]>=64?t('Heidearena'):p[0]>52?t('Heideübergang'):p[0]>19?t('Wiesenarena'):t('Röhre'))
+      const msg=t('Arbeiterin')+' '+a.id+' · '+location+' · '+(age<1?Math.floor(age*24)+' '+t('Std.'):Math.floor(age)+' '+t('Tage'))+(a.entered?' '+t('seit Einzug'):' '+t('seit erfasstem Beginn'))+' · '+a.experience+' '+t('Ausflüge')+
+        ' · '+t('Energie')+' '+Math.round(a.energy*100)+' % · '+t('Hunger')+' '+Math.round(a.hunger*100)+' % · '+t('Erkundungsneigung')+' '+Math.round(a.curiosity*100)+' %'+
+        ' · '+t('Kropf')+' '+Math.round(a.crop*80)+' %'+(a.knowsDish?' · '+t('Schale bekannt'):'')+(a.knowsDrop?' · '+t('Moosweg bekannt'):'')
       if(msg!==lastObservation){$('#observer').textContent=msg;lastObservation=msg}
     }
     target.set(p[0],p[1]+.28,p[2])
     endPitch=.06+.24*limit((p[1]+2)/2,0,1)
     if(a){
-      const what=load?({sugar:'Zucker im Kropf',protein:'Trägt Eiweiß',brood:'Trägt Brut',waste:'Trägt Abfall'})[load]:
-        resting?'Ruht':returning?'Rückweg':job==='search'&&!walking?'Prüft die Umgebung':labels[job]
-      $('#sceneName').textContent='Nr. '+a.id+' · '+what+(walking?' · '+speed.toFixed(1).replace('.',',')+' mm/s':'')
-    } else $('#sceneName').textContent='Sammlerin '+(follow+1)+' · '+(resting?'Im Nest':returning?
-      (walking?(load==='protein'?'Mit Eiweiß zum Nest':load?'Mit Zucker im Kropf':'Rückweg'):'Im Nest'):
-      (walking?'Zur Futterstelle':'An der Schale'))+(walking?' · '+speed.toFixed(1).replace('.',',')+' mm/s':'')
+      const what=load?({sugar:t('Zucker im Kropf'),protein:t('Trägt Eiweiß'),brood:t('Trägt Brut'),waste:t('Trägt Abfall')})[load]:
+        resting?t('Ruht'):returning?t('Rückweg'):job==='search'&&!walking?t('Prüft die Umgebung'):t(labels[job])
+      $('#sceneName').textContent=t('Nr.')+' '+a.id+' · '+what+(walking?' · '+fmt(speed)+' mm/s':'')
+    } else $('#sceneName').textContent=t('Sammlerin')+' '+(follow+1)+' · '+(resting?t('Im Nest'):returning?
+      (walking?(load==='protein'?t('Mit Eiweiß zum Nest'):load?t('Mit Zucker im Kropf'):t('Rückweg')):t('Im Nest')):
+      (walking?t('Zur Futterstelle'):t('An der Schale')))+(walking?' · '+fmt(speed)+' mm/s':'')
   }
   const k=1-Math.exp(-Math.min(.14,(now-last)/1000)*10)
   last=now
@@ -271,12 +278,12 @@ function draw(now) {
   marker.hidden=!state.health || distance<58 || pin.z>1
   marker.style.left=50+pin.x*50+'%'
   marker.style.top=50-pin.y*50+'%'
-  $('#scale').textContent=(far()/endDistance).toLocaleString('de-DE',{maximumFractionDigits:1})+'×'
+  $('#scale').textContent=(far()/endDistance).toLocaleString(locale,{maximumFractionDigits:1})+'×'
   $('#minus').disabled=endDistance>=far()
   $('#plus').disabled=endDistance<=2.5
   if(showTrails && !preview && state.activity) {
     const n=Object.keys(state.activity.trails).length
-    const note=n?'Goldene Linien zeigen die Stärke der Duftspuren auf '+n+' Wegabschnitten.':'Derzeit sind keine Duftspuren aktiv.'
+    const note=n?t('Goldene Linien zeigen die Stärke der Duftspuren auf {0} Wegabschnitten.',n):t('Derzeit sind keine Duftspuren aktiv.')
     if($('#trail-note').textContent!==note)$('#trail-note').textContent=note
   }
   $('#trail-note').hidden=!showTrails||preview
@@ -291,7 +298,7 @@ function updateBrood(){
   const {items,action,carrier}=brood
   for(const [i,b] of buttons.entries()){
     const n=items.filter(a=>a.stage===i).length
-    const text=i===3?'Brutpflege':stages[i]+' · '+n
+    const text=i===3?t('Brutpflege'):t(stages[i])+' · '+n
     if(b.textContent!==text)b.textContent=text
     b.disabled=i===3?!action:!n
     const pressed=String(macro===b.dataset.stage)
@@ -301,7 +308,7 @@ function updateBrood(){
   if(macro===null){
     // Frame the visible brood, including the time between pickup and the
     // next server snapshot. Leave the keeper's free camera untouched.
-    let text=items.length?'Brutkammer':'Brutkammer · Noch keine Brut'
+    let text=items.length?t('Brutkammer'):t('Brutkammer · Noch keine Brut')
     if(!preview && items.length){
       let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity
       for(const item of items){
@@ -312,8 +319,8 @@ function updateBrood(){
       target.set((left+right)/2,(bottom+top)/2+.45,12.25)
       endDistance=Math.max(11,(right-left+6)*1.6,(top-bottom+4)*1.9)*Math.max(1,1.46/camera.aspect)
       const place=items[0].place
-      if(carrier)text='Bruttransport'
-      else if(items.every(a=>a.place===place))text=roomLabel(place)||'Bei der Königin'
+      if(carrier)text=t('Bruttransport')
+      else if(items.every(a=>a.place===place))text=roomLabel(place)||t('Bei der Königin')
     }
     if(title.textContent!==text)title.textContent=text
     return
@@ -322,7 +329,7 @@ function updateBrood(){
   const single=macro.startsWith('egg-')
   const a=care?action?.a:single?items.find(a=>a.laid===Number(macro.slice(4))):items.find(a=>a.stage===Number(macro))
   if(!a)return focus('nursery')
-  const label=single?['Ei','Larve','Puppe'][a.stage]+' · vorgemerkt':a===carrier?'Trägt Brut':care?['Prüft ein Ei',action.feeding?'Füttert eine Larve':'Pflegt eine Larve','Prüft einen Kokon'][a.stage]:stages[a.stage]
+  const label=single?[t('Ei'),t('Larve'),t('Puppe')][a.stage]+' · '+t('vorgemerkt'):a===carrier?t('Trägt Brut'):care?[t('Prüft ein Ei'),action.feeding?t('Füttert eine Larve'):t('Pflegt eine Larve'),t('Prüft einen Kokon')][a.stage]:t(stages[a.stage])
   if(title.textContent!==label)title.textContent=label
   if(a===carrier && a.moving)target.copy(a.moving)
   else target.set(a.x+(care?(action.right?.55:-.52):.22),a.y+.15,a.z-.14)
@@ -364,6 +371,6 @@ if(context) {
   new ResizeObserver(resize).observe(area)
   requestAnimationFrame(draw)
 } else {
-  world.innerHTML='<p>Die 3D-Ansicht benötigt WebGL 2. Aktiviere die Grafikbeschleunigung im Browser.</p>'
+  world.innerHTML='<p>'+t(webglError)+'</p>'
   $('.tools').hidden=true
 }

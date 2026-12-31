@@ -26,7 +26,13 @@ func heading(_ text: String) -> some View {
     #endif
   }
 }
-struct Root: View {
+@MainActor protocol LocalizedView: View {
+  var m: Colony { get }
+}
+extension LocalizedView {
+  var tr: Language { m.language }
+}
+struct Root: LocalizedView {
   @EnvironmentObject var m: Colony
   @Environment(\.scenePhase) var phase
   var body: some View {
@@ -40,8 +46,8 @@ struct Root: View {
           }.padding(.top, 12)
           if !m.expanded {
             VStack(spacing: 10) {
-              Picker("Ansicht", selection: $m.selected) {
-                ForEach(0..<4) { i in Text(tabs[i]).tag(i) }
+              Picker(tr("Ansicht"), selection: $m.selected) {
+                ForEach(0..<4, id: \.self) { i in Text(tr(tabs[i])).tag(i) }
               }.labelsHidden().pickerStyle(.segmented).controlSize(.large)
               Page(index: m.selected)
             }.frame(width: 380)
@@ -49,12 +55,12 @@ struct Root: View {
         }.padding(24).background(pine)
       #else
         TabView(selection: $m.selected) {
-          ForEach(0..<4) { i in
-            Page(index: i).tabItem { Label(tabs[i], systemImage: icons[i]) }.tag(i)
+          ForEach(0..<4, id: \.self) { i in
+            Page(index: i).tabItem { Label(tr(tabs[i]), systemImage: icons[i]) }.tag(i)
           }
         }
       #endif
-    }.preferredColorScheme(.dark).tint(gold)
+    }.environment(\.locale, tr.locale).preferredColorScheme(.dark).tint(gold)
       .task(id: phase) {
         guard phase == .active else { return }
         while !Task.isCancelled {
@@ -71,10 +77,10 @@ struct Root: View {
         isPresented: Binding(get: { m.pending != nil }, set: { if !$0 { m.pending = nil } }),
         presenting: m.pending
       ) { a in
-        Button("Abbrechen", role: .cancel) {}
-        Button("Ausführen") { Task { await m.refresh(a) } }
+        Button(tr("Abbrechen"), role: .cancel) {}
+        Button(tr("Ausführen")) { Task { await m.refresh(a) } }
       } message: { a in
-        Text("Diese Aktion ändert den Spielstand auf dem Raspberry Pi.\n" + a.detail)
+        Text(tr("Diese Aktion ändert den Spielstand auf dem Raspberry Pi.") + "\n" + a.detail)
       }
       .alert(
         "Formica",
@@ -82,27 +88,44 @@ struct Root: View {
       ) {
         Button("OK") { m.notice = nil }
       } message: {
-        Text(m.notice ?? "")
+        Text(tr.message(m.notice ?? ""))
       }
   }
 }
-struct Banner: View {
+struct Banner: LocalizedView {
   @EnvironmentObject var m: Colony
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 10) {
+      HStack(spacing: 5) {
         Image(systemName: "ant.fill").font(.title).foregroundStyle(gold)
         VStack(alignment: .leading, spacing: 2) {
-          Text("Formica").font(.system(size: 31, weight: .semibold, design: .serif))
+          Text("Formica").lineLimit(1).minimumScaleFactor(0.7).font(
+            .system(size: 31, weight: .semibold, design: .serif))
           if let s = m.state {
-            Text("Tag \(s.day) · \(s.season.label)").font(.subheadline).foregroundStyle(.secondary)
+            Text(tr("Tag") + " \(s.day) · " + tr(s.season.label)).font(.subheadline)
+              .foregroundStyle(.secondary)
           }
         }
-        Spacer()
+        Spacer(minLength: 0)
+        Menu {
+          Picker(tr("Sprache"), selection: $m.language) {
+            Text("Deutsch").tag(Language.de)
+            Text("English").tag(Language.en)
+          }
+        } label: {
+          HStack(spacing: 4) {
+            Image(systemName: "globe")
+            Text(tr.rawValue.uppercased()).font(.caption.bold())
+          }.frame(minWidth: 44, minHeight: 44)
+        }
+        #if os(macOS)
+          .menuStyle(.borderlessButton)
+        #endif
+        .fixedSize().accessibilityLabel(tr("Sprache")).help(tr("Sprache"))
         HStack(spacing: 6) {
           Circle().fill(m.online ? mint : gold).frame(width: 7, height: 7)
           Text(m.online ? "Live" : "Offline").font(.caption.bold())
-        }.padding(9).background(.white.opacity(0.065), in: Capsule())
+        }.fixedSize().padding(7).background(.white.opacity(0.065), in: Capsule())
         Button {
           Task {
             await m.refresh()
@@ -110,22 +133,25 @@ struct Banner: View {
           }
         } label: {
           Image(systemName: "arrow.clockwise").frame(width: 40, height: 44)
-        }.accessibilityLabel("Aktualisieren").buttonStyle(.plain)
+        }.accessibilityLabel(tr("Aktualisieren")).buttonStyle(.plain)
       }
       if !m.online {
         #if os(iOS)
-          Text("Pi nicht verbunden. Tailscale und Internet prüfen.").font(.callout).foregroundStyle(
-            gold)
+          Text(tr("Pi nicht verbunden. Tailscale und Internet prüfen.")).font(.callout)
+            .foregroundStyle(
+              gold)
         #else
-          Text("Pi nicht verbunden. SSH-Zugang zu pi5 prüfen.").foregroundStyle(gold)
+          Text(tr("Pi nicht verbunden. SSH-Zugang zu pi5 prüfen.")).foregroundStyle(gold)
         #endif
-        if let s = m.state { Text("Letzter Stand · " + stamp(s.time) + " MEZ").font(.caption) }
+        if let s = m.state {
+          Text(tr("Letzter Stand") + " · " + tr.stamp(s.time) + " " + tr("MEZ")).font(.caption)
+        }
       }
-      if m.backupFailed { Text("Lokale Sicherung fehlgeschlagen.").foregroundStyle(gold) }
+      if m.backupFailed { Text(tr("Lokale Sicherung fehlgeschlagen.")).foregroundStyle(gold) }
     }
   }
 }
-struct Page: View {
+struct Page: LocalizedView {
   @EnvironmentObject var m: Colony
   let index: Int
   var body: some View {
@@ -146,16 +172,17 @@ struct Page: View {
             case 1: Pflege(s: s)
             case 2: Report(s: s)
             default:
-              heading("Koloniechronik")
+              heading(tr("Koloniechronik"))
               ForEach(s.journal.indices, id: \.self) { i in
                 VStack(alignment: .leading, spacing: 6) {
-                  Text(stamp(s.journal[i].at) + " MEZ").foregroundStyle(gold).font(.caption)
-                  Text(s.journal[i].message)
+                  Text(tr.stamp(s.journal[i].at) + " " + tr("MEZ")).foregroundStyle(gold).font(
+                    .caption)
+                  Text(tr.message(s.journal[i].message))
                 }.panel()
               }
             }
           } else {
-            Text("Warte auf die Kolonie …").foregroundStyle(.secondary)
+            Text(tr("Warte auf die Kolonie …")).foregroundStyle(.secondary)
           }
         }.frame(maxWidth: .infinity, alignment: .leading)
           #if os(iOS)
@@ -175,7 +202,8 @@ struct Page: View {
     }
   }
 }
-struct Metrics: View {
+struct Metrics: LocalizedView {
+  @EnvironmentObject var m: Colony
   let s: State
   func metric(_ value: String, _ label: String, _ symbol: String) -> some View {
     VStack(spacing: 6) {
@@ -186,22 +214,25 @@ struct Metrics: View {
   }
   var body: some View {
     HStack(spacing: 3) {
-      metric("\(s.workers)", "Arbeiterinnen", "ant")
-      metric("\(s.count)", "Brut", "oval.portrait")
-      metric("\(Int(s.health.rounded())) %", "Gesundheit", "heart.fill")
+      metric("\(s.workers)", tr("Arbeiterinnen"), "ant")
+      metric("\(s.count)", tr("Brut"), "oval.portrait")
+      metric("\(Int(s.health.rounded())) %", tr("Gesundheit"), "heart.fill")
     }.panel()
   }
 }
-struct Viewer: View {
+struct Viewer: LocalizedView {
   @EnvironmentObject var m: Colony
   var views: [(String, String)] {
     var v = [
-      ("nest", "Königin"), ("nursery", "Brut"), ("wald", "Anlage"), ("follow", "Sammlerin"),
-      ("scout", "Späherin"), ("galleries", "Grabgänge"), ("mist", "Nest"), ("tube", "Röhre"),
-      ("anlage", "Wiese"), ("feed", "Futter"), ("water", "Tränke"), ("drop", "Moos"),
-      ("spoil", "Aushub"),
+      ("nest", tr("Königin")), ("nursery", tr("Brut")), ("wald", tr("Anlage")),
+      ("follow", tr("Sammlerin")),
+      ("scout", tr("Späherin")), ("galleries", tr("Grabgänge")), ("mist", "Nest"),
+      ("tube", tr("Röhre")),
+      ("anlage", tr("Wiese")), ("feed", tr("Futter")), ("water", tr("Tränke")),
+      ("drop", tr("Moos")),
+      ("spoil", tr("Aushub")),
     ]
-    if m.state?.modules.heath.connected == true { v.append(("heath", "Heide")) }
+    if m.state?.modules.heath.connected == true { v.append(("heath", tr("Heide"))) }
     return v
   }
   var body: some View {
@@ -215,9 +246,9 @@ struct Viewer: View {
         }
         if m.online {
           HStack(spacing: 0) {
-            tool("orbit", "rotate.3d", "Drehen")
-            tool("minus", "minus", "Verkleinern")
-            tool("plus", "plus", "Vergrößern")
+            tool("orbit", "rotate.3d", tr("Drehen"))
+            tool("minus", "minus", tr("Verkleinern"))
+            tool("plus", "plus", tr("Vergrößern"))
             Button {
               m.expanded.toggle()
             } label: {
@@ -226,10 +257,10 @@ struct Viewer: View {
                   ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"
               ).frame(width: 44, height: 44)
             }.buttonStyle(.plain).accessibilityLabel(
-              m.expanded ? "Verkleinern" : "Terrarium erweitern")
+              m.expanded ? tr("Verkleinern") : tr("Terrarium erweitern"))
           }.background(.black.opacity(0.62), in: Capsule()).padding(10)
         } else {
-          pine.opacity(0.85).overlay(Text("Keine Live-Verbindung"))
+          pine.opacity(0.85).overlay(Text(tr("Keine Live-Verbindung")))
         }
       }
       #if os(iOS)
@@ -251,7 +282,7 @@ struct Viewer: View {
               .background(m.camera == key ? gold : .white.opacity(0.075), in: Capsule())
             }.buttonStyle(.plain)
           }
-          tool("trails", "point.topleft.down.to.point.bottomright.curvepath", "Laufwege")
+          tool("trails", "point.topleft.down.to.point.bottomright.curvepath", tr("Laufwege"))
         }
       }.disabled(!m.online)
     }
@@ -267,40 +298,42 @@ struct Viewer: View {
     ).accessibilityLabel(label).help(label)
   }
 }
-struct Alerts: View {
+struct Alerts: LocalizedView {
+  @EnvironmentObject var m: Colony
   let s: State
   var body: some View {
     let items = s.forecast?.alerts ?? []
     VStack(alignment: .leading, spacing: 8) {
       if items.isEmpty {
         Label(
-          s.forecast == nil ? "Prognose ausstehend" : "Kein akuter Pflegebedarf",
+          s.forecast == nil ? tr("Prognose ausstehend") : tr("Kein akuter Pflegebedarf"),
           systemImage: "leaf.fill"
         ).font(.headline).foregroundStyle(mint)
       } else {
         ForEach(items.indices, id: \.self) { i in
-          Text(items[i].title).font(.headline).foregroundStyle(gold)
-          Text(items[i].text).font(.callout)
+          Text(tr(items[i].title)).font(.headline).foregroundStyle(gold)
+          Text(tr(items[i].text)).font(.callout)
         }
       }
-      Text("Nest \(num(s.temp)) °C   ·   Feuchte \(pct(s.moisture))").foregroundStyle(.secondary)
+      Text("Nest \(tr.num(s.temp)) °C   ·   " + tr("Feuchte") + " \(tr.pct(s.moisture))")
+        .foregroundStyle(.secondary)
         .font(.callout)
     }.panel()
   }
 }
-struct Home: View {
+struct Home: LocalizedView {
   @EnvironmentObject var m: Colony
   let s: State
   var body: some View {
     Alerts(s: s)
-    heading("Brutentwicklung")
+    heading(tr("Brutentwicklung"))
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        ForEach(0..<3) { i in
+        ForEach(0..<3, id: \.self) { i in
           Button {
             m.aim("stage", String(i))
           } label: {
-            Text("\(s.stages[i]) " + ["Eier", "Larven", "Puppen"][i]).frame(
+            Text("\(s.stages[i]) " + [tr("Eier"), tr("Larven"), tr("Puppen")][i]).frame(
               maxWidth: .infinity, minHeight: 44
             )
             .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 10))
@@ -314,8 +347,9 @@ struct Home: View {
           } label: {
             HStack {
               VStack(alignment: .leading, spacing: 4) {
-                Text(stages[b.stage] + " · " + (roomNames[b.place] ?? b.place)).font(.headline)
-                Text(stamp(t) + " · " + pct(b.progress * 100)).font(.caption).foregroundStyle(
+                Text(tr(stages[b.stage]) + " · " + tr(roomNames[b.place] ?? b.place)).font(
+                  .headline)
+                Text(tr.stamp(t) + " · " + tr.pct(b.progress * 100)).font(.caption).foregroundStyle(
                   .secondary)
               }
               Spacer()
@@ -325,7 +359,7 @@ struct Home: View {
         }
       }
     }.panel().disabled(!m.online)
-    heading("Kammerklima")
+    heading(tr("Kammerklima"))
     VStack(spacing: 0) {
       ForEach(s.chambers.keys.sorted(), id: \.self) { k in
         if let c = s.chambers[k] {
@@ -333,15 +367,16 @@ struct Home: View {
             m.aim("room", k)
           } label: {
             HStack {
-              Text(roomNames[k] ?? k)
+              Text(tr(roomNames[k] ?? k))
               Spacer()
-              Text(num(c.temp) + " °C   " + pct(c.moisture)).monospacedDigit().foregroundStyle(mint)
+              Text(tr.num(c.temp) + " °C   " + tr.pct(c.moisture)).monospacedDigit()
+                .foregroundStyle(mint)
             }.frame(minHeight: 44).contentShape(Rectangle())
           }.buttonStyle(.plain)
         }
       }
     }.panel().disabled(!m.online)
-    heading("Arbeiterinnen")
+    heading(tr("Arbeiterinnen"))
     LazyVStack(spacing: 12) {
       ForEach(s.ants ?? []) { ant in
         Button {
@@ -350,8 +385,11 @@ struct Home: View {
           HStack {
             Image(systemName: "ant").foregroundStyle(gold)
             VStack(alignment: .leading) {
-              Text("Nr. \(ant.id) · " + (jobs[ant.task?.job ?? ""] ?? "Im Nest"))
-              Text("Energie \(Int(100*ant.energy)) % · Erfahrung \(ant.experience)").font(.caption)
+              Text(tr("Nr.") + " \(ant.id) · " + tr(jobs[ant.task?.job ?? ""] ?? "Im Nest"))
+              Text(
+                tr("Energie") + " \(Int(100*ant.energy)) % · " + tr("Erfahrung")
+                  + " \(ant.experience)"
+              ).font(.caption)
                 .foregroundStyle(.secondary)
             }
             Spacer()
@@ -362,19 +400,19 @@ struct Home: View {
     }.panel().disabled(!m.online)
   }
 }
-struct Pflege: View {
+struct Pflege: LocalizedView {
   @EnvironmentObject var m: Colony
   let s: State
   var body: some View {
-    heading("Pflege")
+    heading(tr("Pflege"))
     Alerts(s: s)
-    ForEach(s.care) { a in
+    ForEach(s.care(tr)) { a in
       VStack(alignment: .leading, spacing: 10) {
         HStack {
           Image(systemName: a.icon).foregroundStyle(gold)
           Text(a.title).font(.headline)
           Spacer()
-          if let val = a.value { Text(pct(val)).font(.subheadline.monospacedDigit()) }
+          if let val = a.value { Text(tr.pct(val)).font(.subheadline.monospacedDigit()) }
         }
         if let val = a.value { ProgressView(value: max(0, min(100, val)), total: 100).tint(mint) }
         Text(a.detail).font(.callout).foregroundStyle(.secondary)
@@ -387,7 +425,7 @@ struct Pflege: View {
           }.buttonStyle(.plain).disabled(!m.online || m.busy || s.health <= 0)
         } else {
           Label(
-            a.id == "detach" ? "Rückkehr abwarten" : "Ausreichend versorgt",
+            a.id == "detach" ? tr("Rückkehr abwarten") : tr("Ausreichend versorgt"),
             systemImage: "checkmark.circle"
           ).font(.caption).foregroundStyle(.secondary)
         }

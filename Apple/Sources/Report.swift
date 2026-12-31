@@ -1,12 +1,12 @@
 import Charts
 import SwiftUI
 
-struct Report: View {
+struct Report: LocalizedView {
   @EnvironmentObject var m: Colony
   let s: State
   var body: some View {
     HStack {
-      heading("Morgenbericht")
+      heading(tr("Morgenbericht"))
       Spacer()
       if m.loadingReport {
         ProgressView().controlSize(.small)
@@ -15,72 +15,79 @@ struct Report: View {
           Task { await m.loadReport() }
         } label: {
           Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
-        }.buttonStyle(.plain).accessibilityLabel("Bericht aktualisieren")
+        }.buttonStyle(.plain).accessibilityLabel(tr("Bericht aktualisieren"))
       }
     }
-    if let message = m.reportIssue { Text(message).foregroundStyle(gold) }
+    if let message = m.reportIssue { Text(tr(message)).foregroundStyle(gold) }
     if let a = m.archive {
       let since = max(a.samples.first?.at ?? a.from, m.previous ?? (a.until - 43_200_000))
       let events = a.events.filter { $0.at > since }
       VStack(alignment: .leading, spacing: 9) {
-        Text("Seit " + stamp(since) + " MEZ").font(.caption).foregroundStyle(gold)
-        Text("\(events.filter{$0.type=="move"}.count) Umlagerungen").font(.title2)
+        Text(tr("Seit") + " " + tr.stamp(since) + " " + tr("MEZ")).font(.caption).foregroundStyle(
+          gold)
+        Text("\(events.filter{$0.type=="move"}.count) " + tr("Umlagerungen")).font(.title2)
         if let first = a.samples.first(where: { $0.at >= since }), let last = a.samples.last {
-          Text("Tränke   \(num(first.water)) → \(pct(last.water))")
-          Text("Lieferungen   +\(last.deliveries-first.deliveries)")
+          Text(tr("Tränke") + "   \(tr.num(first.water)) → \(tr.pct(last.water))")
+          Text(tr("Lieferungen") + "   +\(last.deliveries-first.deliveries)")
         }
-        Text("Stand · " + stamp(a.until) + " MEZ").font(.caption).foregroundStyle(.secondary)
+        Text(tr("Stand") + " · " + tr.stamp(a.until) + " " + tr("MEZ")).font(.caption)
+          .foregroundStyle(.secondary)
       }.panel()
       ClimateHistory(a: a)
       Biographies(a: a, s: s)
-      heading("Versorgung")
+      heading(tr("Versorgung"))
       VStack(alignment: .leading, spacing: 9) {
-        LabeledContent("Sättigung der Königin", value: pct(s.reserve))
-        LabeledContent("Zuckervorrat", value: pct(s.cropPercent))
-        LabeledContent("Eiweiß im Nest", value: s.proteinAvailable ? "Ja" : "Nein")
-        LabeledContent("Fütterungen der Königin", value: String(s.meals))
-        LabeledContent("Körperreserve", value: pct(s.season.reserves))
+        LabeledContent(tr("Sättigung der Königin"), value: tr.pct(s.reserve))
+        LabeledContent(tr("Zuckervorrat"), value: tr.pct(s.cropPercent))
+        LabeledContent(tr("Eiweiß im Nest"), value: s.proteinAvailable ? tr("Ja") : tr("Nein"))
+        LabeledContent(tr("Fütterungen der Königin"), value: String(s.meals))
+        LabeledContent(tr("Körperreserve"), value: tr.pct(s.season.reserves))
         if let d = a.days.last {
-          LabeledContent("Wasserverbrauch heute", value: num(d.used) + " Pkt.")
+          LabeledContent(tr("Wasserverbrauch heute"), value: tr.num(d.used) + " " + tr("Pkt."))
         }
         if let rows = a.deliveries {
           let sugar = rows.filter { $0.kind == "sugar" }
-          Text("Erfasste Zuckerlieferungen").font(.headline)
-          LabeledContent("Futterschale", value: String(sugar.filter { $0.source == "sap" }.count))
-          LabeledContent("Moos", value: String(sugar.filter { $0.source == "cliff" }.count))
+          Text(tr("Erfasste Zuckerlieferungen")).font(.headline)
+          LabeledContent(
+            tr("Futterschale"), value: String(sugar.filter { $0.source == "sap" }.count))
+          LabeledContent(tr("Moos"), value: String(sugar.filter { $0.source == "cliff" }.count))
         }
         ForEach(a.winters.indices, id: \.self) { i in
           let w = a.winters[i]
-          Text("Winterruhe · " + (w.begin.map { stamp($0) } ?? "Beginn unbekannt")).font(.headline)
-          Text("Wasserverbrauch · \(num(w.used)) Punkte")
-          if let t = w.end { Text("Ende · " + stamp(t)) }
-          if let t = w.firstEgg { Text("Erstes Ei · " + stamp(t)) }
+          Text(tr("Winterruhe") + " · " + (w.begin.map { tr.stamp($0) } ?? tr("Beginn unbekannt")))
+            .font(.headline)
+          Text(tr("Wasserverbrauch") + " · \(tr.num(w.used)) " + tr("Punkte"))
+          if let t = w.end { Text(tr("Ende") + " · " + tr.stamp(t)) }
+          if let t = w.firstEgg { Text(tr("Erstes Ei") + " · " + tr.stamp(t)) }
         }
       }.panel()
-      heading("Letzte Ereignisse")
+      heading(tr("Letzte Ereignisse"))
       if a.events.isEmpty {
-        Text("Seit Beginn der Aufzeichnung gab es noch kein Ereignis.").foregroundStyle(.secondary)
+        Text(tr("Seit Beginn der Aufzeichnung gab es noch kein Ereignis.")).foregroundStyle(
+          .secondary)
       }
       ForEach(a.events.indices.suffix(30).reversed(), id: \.self) { i in
         let event = a.events[i]
         VStack(alignment: .leading, spacing: 6) {
-          Text(stamp(event.at)).font(.caption).foregroundStyle(gold)
-          Text(event.text)
+          Text(tr.stamp(event.at)).font(.caption).foregroundStyle(gold)
+          Text(event.text(tr))
           if let from = event.origin, let to = event.target {
-            Text("Feuchte \(num(from.moisture)) → \(pct(to.moisture))")
-            Text("Temperatur \(num(from.temp)) → \(num(to.temp)) °C")
+            Text(tr("Feuchte") + " \(tr.num(from.moisture)) → \(tr.pct(to.moisture))")
+            Text(tr("Temperatur") + " \(tr.num(from.temp)) → \(tr.num(to.temp)) °C")
           }
         }.panel()
       }
       if let url = m.exportURL {
         ShareLink(item: url) {
-          Label("Messdaten teilen · JSON", systemImage: "square.and.arrow.up").frame(minHeight: 44)
+          Label(tr("Messdaten teilen · JSON"), systemImage: "square.and.arrow.up").frame(
+            minHeight: 44)
         }
       }
     }
   }
 }
-struct ClimateHistory: View {
+struct ClimateHistory: LocalizedView {
+  @EnvironmentObject var m: Colony
   let a: Archive
   @SwiftUI.State private var first = "eggRoom"
   @SwiftUI.State private var second = "pupae"
@@ -88,24 +95,24 @@ struct ClimateHistory: View {
   func menu(_ key: Binding<String>, _ color: Color) -> some View {
     HStack {
       Circle().fill(color).frame(width: 9, height: 9)
-      Picker("Kammer", selection: key) {
+      Picker(tr("Kammer"), selection: key) {
         ForEach((a.samples.last?.rooms.keys.sorted() ?? []), id: \.self) { r in
-          Text(roomNames[r] ?? r).tag(r)
+          Text(tr(roomNames[r] ?? r)).tag(r)
         }
-      }.labelsHidden().pickerStyle(.menu).fixedSize(horizontal:true, vertical:false)
+      }.labelsHidden().pickerStyle(.menu).fixedSize(horizontal: true, vertical: false)
       Spacer()
       if let v = a.samples.last?.rooms[key.wrappedValue] {
-        Text(temperature ? num(v.temp) + " °C" : pct(v.moisture)).monospacedDigit()
+        Text(temperature ? tr.num(v.temp) + " °C" : tr.pct(v.moisture)).monospacedDigit()
       }
     }
   }
   var body: some View {
     let rows = a.samples.filter { $0.at >= a.until - 86_400_000 }
-    heading("Kammerverlauf")
+    heading(tr("Kammerverlauf"))
     VStack(alignment: .leading, spacing: 12) {
-      Picker("Messwert", selection: $temperature) {
-        Text("Feuchte").tag(false)
-        Text("Temperatur").tag(true)
+      Picker(tr("Messwert"), selection: $temperature) {
+        Text(tr("Feuchte")).tag(false)
+        Text(tr("Temperatur")).tag(true)
       }.pickerStyle(.segmented)
       menu($first, gold)
       menu($second, mint)
@@ -115,28 +122,29 @@ struct ClimateHistory: View {
             ForEach(rows, id: \.at) { x in
               if let room = x.rooms[i == 0 ? first : second] {
                 LineMark(
-                  x: .value("Zeit", Double(x.at - start.at) / 60000),
-                  y: .value("Messwert", temperature ? room.temp : room.moisture),
-                  series: .value("Kammer", i)
+                  x: .value(tr("Zeit"), Double(x.at - start.at) / 60000),
+                  y: .value(tr("Messwert"), temperature ? room.temp : room.moisture),
+                  series: .value(tr("Kammer"), i)
                 )
                 .foregroundStyle(i == 0 ? gold : mint)
               }
             }
           }
-        }.chartXScale(domain: 0...Double(end.at - start.at) / 60000).chartXAxis(.hidden).chartYScale(domain: .automatic(includesZero: false)).frame(
-          height: 140)
+        }.chartXScale(domain: 0...Double(end.at - start.at) / 60000).chartXAxis(.hidden)
+          .chartYScale(domain: .automatic(includesZero: false)).frame(
+            height: 140)
         HStack {
-          Text(stamp(start.at))
+          Text(tr.stamp(start.at))
           Spacer()
-          Text(stamp(end.at))
+          Text(tr.stamp(end.at))
         }.font(.caption).foregroundStyle(.secondary)
       } else {
-        Text("Warte auf den nächsten Messpunkt.")
+        Text(tr("Warte auf den nächsten Messpunkt."))
       }
     }.panel()
   }
 }
-struct Biographies: View {
+struct Biographies: LocalizedView {
   @EnvironmentObject var m: Colony
   let a: Archive
   let s: State
@@ -150,33 +158,37 @@ struct Biographies: View {
     let key = choice.isEmpty ? initial : choice
     let worker = key.hasPrefix("w") ? a.workers[String(key.dropFirst())] : nil
     let life = a.lives[worker?.laid.map { String($0) } ?? key]
-    heading("Vom Ei zur Sammlerin")
+    heading(tr("Vom Ei zur Sammlerin"))
     VStack(alignment: .leading, spacing: 11) {
-      Picker("Lebenslauf", selection: Binding(get: { key }, set: { choice = $0 })) {
+      Picker(tr("Lebenslauf"), selection: Binding(get: { key }, set: { choice = $0 })) {
         ForEach(eggs, id: \.self) { k in
-          if let l = a.lives[k] { Text("Ei · " + stamp(l.laid)).tag(k) }
+          if let l = a.lives[k] { Text(tr("Ei") + " · " + tr.stamp(l.laid)).tag(k) }
         }
-        ForEach(ants, id: \.self) { id in Text("Arbeiterin \(id)").tag("w\(id)") }
+        ForEach(ants, id: \.self) { id in Text(tr("Arbeiterin") + " \(id)").tag("w\(id)") }
       }.pickerStyle(.menu).labelsHidden()
       if let l = life {
-        Text("Eiablage · " + stamp(l.laid))
-        Text("Erfasst in der " + (roomNames[l.room] ?? l.room)).foregroundStyle(.secondary)
+        Text(tr("Eiablage") + " · " + tr.stamp(l.laid))
+        Text(tr("Erfasst in der") + " " + tr(roomNames[l.room] ?? l.room)).foregroundStyle(
+          .secondary)
         ForEach(l.steps.indices, id: \.self) { i in
-          Text(stamp(l.steps[i].at) + " · " + l.steps[i].text).font(.callout)
+          Text(tr.stamp(l.steps[i].at) + " · " + l.steps[i].text(tr)).font(.callout)
         }
         if s.broodSites?.contains(where: { $0.laid == l.laid }) == true {
-          Button("Im Nest zeigen und merken") { m.watch(l.laid) }.disabled(!m.online)
+          Button(tr("Im Nest zeigen und merken")) { m.watch(l.laid) }.disabled(!m.online)
         }
-        ForEach(l.ids, id: \.self) { id in Button("Zu Arbeiterin \(id)") { choice = "w\(id)" } }
+        ForEach(l.ids, id: \.self) { id in
+          Button(tr("Zu Arbeiterin {0}", String(id))) { choice = "w\(id)" }
+        }
       }
       if let w = worker {
-        Text("Erfasst seit " + stamp(w.known))
-        if let t = w.entered { Text("Einzug · " + stamp(t)) }
-        if let t = w.care { Text("Erste Brutpflege · " + stamp(t)) }
-        if let t = w.outside { Text("Erster Ausflug · " + stamp(t)) }
-        if let t = w.death { Text("Gestorben · " + stamp(t)) }
+        Text(tr("Erfasst seit") + " " + tr.stamp(w.known))
+        if let t = w.entered { Text(tr("Einzug") + " · " + tr.stamp(t)) }
+        if let t = w.care { Text(tr("Erste Brutpflege") + " · " + tr.stamp(t)) }
+        if let t = w.outside { Text(tr("Erster Ausflug") + " · " + tr.stamp(t)) }
+        if let t = w.death { Text(tr("Gestorben") + " · " + tr.stamp(t)) }
         if let id = Int(key.dropFirst()), s.ants?.contains(where: { $0.id == id }) == true {
-          Button("Nr. \(id) folgen") { m.aim("follow", String(id)) }.disabled(!m.online)
+          Button(tr("Nr. {0} folgen", String(id))) { m.aim("follow", String(id)) }.disabled(
+            !m.online)
         }
       }
     }.panel()

@@ -8,6 +8,12 @@ Echtzeitsimulation einer Kolonie der Schwarzen Wegameise (*Lasius niger*). Die a
 
 [Was hat sich seit gestern verändert? 14 Ideen für das Beobachten und Erforschen der Kolonie](../Konzept/Beobachtungen.md)
 
+## Sprache wechseln
+
+Wähle oben am Globus **Deutsch** oder **English**. In der Mac- und iPhone-App zeigt das Kürzel **DE** oder **EN** die aktuelle Sprache. Beim ersten Start ist Deutsch eingestellt.
+
+Der Browser speichert die Auswahl pro Profil und Webadresse, die Apps jeweils auf dem Gerät. Du kannst dieselbe Kolonie gleichzeitig in beiden Sprachen betrachten. Beim Wechsel bleiben die Kamera, der Bericht und die vorgemerkte Brut erhalten. Formica übersetzt auch die bekannten Tagebucheinträge bei der Anzeige. Spielstand und JSON-Export bleiben unverändert.
+
 ## Phase 2 im Dauerbetrieb
 
 Seit 30. Dezember 2026 läuft Phase 2 auf dem Pi. Öffne am Mac **Formica** in deinem Programme-Ordner oder über **Formica starten.command**. Das iPhone benötigt eine aktive Tailscale-Verbindung zum Pi. Beide Apps teilen sich dieselbe Kolonie. [Installation, Testprotokoll und Rückweg](../Konzept/Apple-Apps.md)

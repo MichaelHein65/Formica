@@ -1,17 +1,54 @@
 import SwiftUI
 
 typealias Stamp = Int64
-func stamp(_ t: Stamp, day: Bool = true) -> String {
-  let fmt = DateFormatter()
-  fmt.locale = Locale(identifier: "de_DE")
-  fmt.timeZone = TimeZone(secondsFromGMT: 3600)
-  fmt.dateFormat = day ? "dd.MM.yy · HH:mm" : "HH:mm"
-  return fmt.string(from: Date(timeIntervalSince1970: Double(t) / 1000))
+enum Language: String, CaseIterable {
+  case de, en
+  var locale: Locale { Locale(identifier: self == .en ? "en_GB" : "de_DE") }
+  private static let english: [String: String] = {
+    guard
+      let url = Bundle.main.url(forResource: "en", withExtension: "json", subdirectory: "Scene"),
+      let bytes = try? Data(contentsOf: url),
+      let words = try? JSONDecoder().decode([String: String].self, from: bytes)
+    else {
+      assertionFailure("Missing Formica English translations")
+      return [:]
+    }
+    return words
+  }()
+  func callAsFunction(_ source: String) -> String {
+    self == .en ? Self.english[source] ?? source : source
+  }
+  func callAsFunction(_ source: String, _ value: String) -> String {
+    self(source).replacingOccurrences(of: "{0}", with: value)
+  }
+  // Existing journals store complete sentences, including variable room names and counts.
+  func message(_ source: String) -> String {
+    guard self == .en else { return source }
+    for prefix in ["Brut umgelagert", "Erstmals erkundet"]
+    where source.hasPrefix(prefix + " · ") && source.hasSuffix(".") {
+      let parts = String(source.dropFirst(prefix.count + 3).dropLast()).components(
+        separatedBy: " (")
+      let reason = parts.count == 2 ? " (" + self(String(parts[1].dropLast())) + ")" : ""
+      return self(prefix) + " · " + self(parts[0]) + reason + "."
+    }
+    let suffix = "Arbeiterinnen sind geschlüpft."
+    if source.hasSuffix(" " + suffix) {
+      return String(source.dropLast(suffix.count)) + self(suffix)
+    }
+    return self(source)
+  }
+  func stamp(_ t: Stamp, day: Bool = true) -> String {
+    let fmt = DateFormatter()
+    fmt.locale = locale
+    fmt.timeZone = TimeZone(secondsFromGMT: 3600)
+    fmt.dateFormat = day ? (self == .en ? "yyyy-MM-dd · HH:mm" : "dd.MM.yy · HH:mm") : "HH:mm"
+    return fmt.string(from: Date(timeIntervalSince1970: Double(t) / 1000))
+  }
+  func num(_ n: Double) -> String {
+    String(format: "%.1f", n).replacingOccurrences(of: ".", with: self == .en ? "." : ",")
+  }
+  func pct(_ n: Double) -> String { num(n) + " %" }
 }
-func num(_ n: Double) -> String {
-  String(format: "%.1f", n).replacingOccurrences(of: ".", with: ",")
-}
-func pct(_ n: Double) -> String { num(n) + " %" }
 let roomNames = [
   "eggRoom": "Eikammer", "larvae": "Larvenkammer", "pupae": "Puppenkammer",
   "queen": "Königinnenkammer", "pass": "Königinnenkammer", "eggs": "Königinnenkammer",
@@ -94,7 +131,7 @@ struct Event: Decodable {
   let id, stage, count: Int?
   let laid, since, decision, drop: Stamp?
   let origin, target: Climate?
-  var text: String {
+  func text(_ tr: Language) -> String {
     let label =
       [
         "egg": "Ei gelegt", "larva": "Larve geschlüpft", "pupa": "Verpuppt",
@@ -102,8 +139,10 @@ struct Event: Decodable {
         "mist": "Nest befeuchtet", "water": "Wasser aufgefüllt", "feed": "Schale gefüllt",
         "drop": "Tropfen angeboten",
       ][type] ?? type
-    return label + (roomNames[dest ?? room ?? ""].map { " · " + $0 } ?? "")
-      + (id.map { " · Nr. \($0)" } ?? "")
+    var parts = [tr(label)]
+    if let name = roomNames[dest ?? room ?? ""] { parts.append(tr(name)) }
+    if let id { parts.append(tr("Nr.") + " " + String(id)) }
+    return parts.joined(separator: " · ")
   }
 }
 struct Life: Decodable {
@@ -163,43 +202,46 @@ struct Care: Identifiable {
   }
 }
 extension State {
-  var care: [Care] {
+  func care(_ tr: Language) -> [Care] {
     func due(_ rate: Rate?) -> String {
-      guard let hours = rate?.due, hours.count == 2 else { return "Keine Prognose" }
-      if hours[1] < 1 { return "Jetzt prüfen" }
-      if hours[0] >= 48 { return "Prüfen in ca. \(Int(hours[0]/24))–\(Int(hours[1]/24)) Tagen" }
-      return "Prüfen in ca. \(Int(hours[0]))–\(Int(hours[1])) Stunden"
+      guard let hours = rate?.due, hours.count == 2 else { return tr("Keine Prognose") }
+      if hours[1] < 1 { return tr("Jetzt prüfen") }
+      if hours[0] >= 48 {
+        return tr("Prüfen in ca. {0} Tagen", "\(Int(hours[0]/24))–\(Int(hours[1]/24))")
+      }
+      return tr("Prüfen in ca. {0} Stunden", "\(Int(hours[0]))–\(Int(hours[1]))")
     }
     let h = modules.heath
     var rows = [
-      Care("feed", "Futterschale füllen", due(forecast?.food), "fork.knife", food, food < 80),
-      Care("water", "Tränke auffüllen", due(forecast?.water), "drop.fill", water, water < 95),
+      Care("feed", tr("Futterschale füllen"), due(forecast?.food), "fork.knife", food, food < 80),
+      Care("water", tr("Tränke auffüllen"), due(forecast?.water), "drop.fill", water, water < 95),
       Care(
-        "mist", "Nest befeuchten", due(forecast?.moisture), "humidity.fill", moisture,
+        "mist", tr("Nest befeuchten"), due(forecast?.moisture), "humidity.fill", moisture,
         moisture <= 75),
       Care(
-        "drop", "Zuckertropfen anbieten", "Zusätzlicher Zucker am Moos", "leaf.fill",
+        "drop", tr("Zuckertropfen anbieten"), tr("Zusätzlicher Zucker am Moos"), "leaf.fill",
         (drop ?? 0) * 100 / 6.5, (drop ?? 0) == 0),
       Care(
-        "meadowMist", "Wiese befeuchten", "Bodenfeuchte der Wiesenarena", "cloud.rain.fill",
+        "meadowMist", tr("Wiese befeuchten"), tr("Bodenfeuchte der Wiesenarena"), "cloud.rain.fill",
         modules.meadow.moisture, modules.meadow.moisture <= 75),
     ]
     if h.connected == true {
       rows.append(
         Care(
-          "heathMist", "Heide befeuchten", "Bodenfeuchte der Heidearena", "cloud.rain.fill",
+          "heathMist", tr("Heide befeuchten"), tr("Bodenfeuchte der Heidearena"), "cloud.rain.fill",
           h.moisture, h.moisture <= 75))
       if h.draining == true {
-        rows.append(Care("resume", "Heide freigeben", "Neue Wege zulassen", "arrow.right"))
+        rows.append(Care("resume", tr("Heide freigeben"), tr("Neue Wege zulassen"), "arrow.right"))
       } else if reservations > 0 {
-        rows.append(Care("drain", "Heide räumen", "Rückkehr abwarten", "arrow.left"))
+        rows.append(Care("drain", tr("Heide räumen"), tr("Rückkehr abwarten"), "arrow.left"))
       }
       rows.append(
         Care(
-          "detach", "Heide abkoppeln", "Reservierte Wege · \(reservations)", "link.badge.plus", nil,
+          "detach", tr("Heide abkoppeln"), tr("Reservierte Wege") + " · \(reservations)",
+          "link.badge.plus", nil,
           reservations == 0))
     } else {
-      rows.append(Care("attach", "Heide ankoppeln", "Drittes Becken anschließen", "link"))
+      rows.append(Care("attach", tr("Heide ankoppeln"), tr("Drittes Becken anschließen"), "link"))
     }
     return rows
   }

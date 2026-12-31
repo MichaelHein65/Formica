@@ -92,6 +92,11 @@ enum Transport {
 }
 
 @MainActor final class Colony: ObservableObject {
+  @Published var language =
+    Language(rawValue: UserDefaults.standard.string(forKey: "formica.language") ?? "") ?? .de
+  {
+    didSet { UserDefaults.standard.set(language.rawValue, forKey: "formica.language") }
+  }
   @Published var state: State?
   @Published var sceneData: Data?
   @Published var archive: Archive?
@@ -153,7 +158,7 @@ enum Transport {
     guard !busy, !reading else { return }
     if let action {
       guard online, let live = state, live.health > 0,
-        live.care.contains(where: { $0.id == action.id && $0.allowed }),
+        live.care(language).contains(where: { $0.id == action.id && $0.allowed }),
         Date().timeIntervalSince(lastSuccess) < 35
       else {
         notice = "Bitte aktuellen Stand prüfen und erneut bestätigen."

@@ -23,7 +23,15 @@
       <button data-tab="report" hidden><i data-lucide="sunrise"></i>Bericht</button>
       <button data-tab="log"><i data-lucide="book-open"></i>Tagebuch</button>
     </nav>
-    <div class="clock"><span id="live"></span><time></time></div>
+    <div class="clock"><span id="live"></span><time></time>
+      <label class="language">
+        <i data-lucide="globe"></i>
+        <select id="language" aria-label="Sprache" title="Deutsch / English">
+          <option value="de" lang="de">Deutsch</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+    </div>
   </header>
   <main>
     <section class="viewer">

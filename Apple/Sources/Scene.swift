@@ -12,12 +12,14 @@ struct Habitat: PlatformView {
   @MainActor final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let model: Colony
     var ready = false
+    var language: Language?
     var last: Data?
     var command = -1
     init(_ model: Colony) { self.model = model }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
       last = nil
       ready = false
+      language = nil
       command = -1
       webView.reload()
     }
@@ -35,7 +37,12 @@ struct Habitat: PlatformView {
       }
     }
     func sync(_ web: WKWebView) {
-      guard ready, let data = model.sceneData else { return }
+      guard ready else { return }
+      if language != model.language {
+        language = model.language
+        web.evaluateJavaScript("window.setLanguage('\(model.language.rawValue)')")
+      }
+      guard let data = model.sceneData else { return }
       if last != data {
         last = data
         web.evaluateJavaScript("window.applyState(" + String(decoding: data, as: UTF8.self) + ")") {
@@ -58,6 +65,10 @@ struct Habitat: PlatformView {
   func makeCoordinator() -> Coordinator { Coordinator(model) }
   func create(_ context: Context) -> WKWebView {
     let config = WKWebViewConfiguration()
+    config.userContentController.addUserScript(
+      WKUserScript(
+        source: "window.formicaLanguage='\(model.language.rawValue)'",
+        injectionTime: .atDocumentStart, forMainFrameOnly: true))
     config.websiteDataStore = .nonPersistent()
     config.userContentController.add(context.coordinator, name: "formica")
     let view = WKWebView(frame: .zero, configuration: config)

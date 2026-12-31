@@ -19,6 +19,7 @@ const port = Number(process.env.PORT || 4173)
 const socket = process.env.FORMICA_SOCKET
 const assets = {
   '/': 'web/index.html', '/style.css': 'web/style.css', '/app.js': 'web/app.js',
+  '/i18n.js':'web/i18n.js','/en.js':'web/en.js',
   '/sources.js':'web/sources.js',
   '/report.js':'web/report.js','/analysis.js':'web/analysis.js',
   '/render.js':'web/render.js', '/modules.js':'web/modules.js', '/trails.js':'web/trails.js', '/relief.js':'web/relief.js',

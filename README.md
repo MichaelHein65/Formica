@@ -8,6 +8,8 @@ Eine Königin und zwanzig Arbeiterinnen ziehen in dein virtuelles Waldterrarium.
 
 **[Trailer ansehen · 44 Sekunden](https://github.com/MichaelHein65/Formica/raw/refs/heads/main/docs/Formica.mp4)** · **[Bebildertes Handbuch · 14 Seiten](output/pdf/Formica-Handbuch.pdf)** · **[Mit deiner KI ein eigenes System bauen](docs/System.md)**
 
+**Sprache wechseln** · Wähle oben am Globus **Deutsch** oder **English**. Die Weboberfläche und die Apps für Mac und iPhone merken sich deine Wahl jeweils separat.
+
 ## In wenigen Minuten ins Nest
 
 Für die Webversion reichen ein Computer mit Node.js ab Version 18, npm und ein Browser mit WebGL 2. Der Raspberry Pi ist optional. Du kannst den [Projektordner als ZIP laden](https://github.com/MichaelHein65/Formica/archive/refs/heads/main.zip) und im entpackten Ordner mit `npm ci` beginnen oder Git verwenden.
@@ -75,7 +77,7 @@ Vielleicht willst du nur auf dem Laptop spielen. Vielleicht soll ein Tablet in d
 | Speicher und Server | [storage.js](storage.js), [server.js](server.js), [deploy](deploy) |
 | Optionale Apple-Clients | [Apple](Apple), [eigene Konfiguration](docs/System.md#apple-clients) |
 
-`npm test` prüft das Modell und die Speicherung. `npm run test:ui` und `npm run test:report` verwenden installiertes Chrome und eigene temporäre Spielstände. `node scripts/handbuch.mjs` erzeugt die HTML- und PDF-Ausgaben aus Bildern und CSV-Dateien.
+`npm test` prüft das Modell und die Speicherung. `npm run test:ui`, `npm run test:report` und `npm run test:language` verwenden installiertes Chrome und eigene temporäre Spielstände. `node scripts/handbuch.mjs` erzeugt die HTML- und PDF-Ausgaben aus Bildern und CSV-Dateien.
 
 Ein frischer Klon startet lokal. Eine vorhandene Datei `data/pi-host` schaltet den Webserver auf einen SSH-Client um. Mit `FORMICA_SAVE` und einem eigenen Port kannst du Tests trennen. Lass den lokalen Dienst auf der Loopback-Adresse. Zugangsdaten, Datensicherungen und Geräteparameter gehören nicht ins öffentliche Repository.
 
