@@ -1,5 +1,7 @@
 # Formica · Ein Jahr unter der Erde
 
+**Deutsch** · [English guide](README.en.md) · [English handbook (PDF)](output/pdf/Formica-Handbook.pdf) · [English trailer](https://github.com/MichaelHein65/Formica/raw/refs/heads/main/docs/Formica-en.mp4)
+
 Eine Königin und zwanzig Arbeiterinnen ziehen in dein virtuelles Waldterrarium. Du stellst Wasser und Futter bereit. Die Ameisen entscheiden, wohin sie laufen, wo sie die Brut ablegen und wann sie das Nest erweitern. Ein Tag dauert 24 Stunden.
 
 [![Formica – Was wird aus zwei Eiern? Zum Trailer](docs/bilder/trailer.jpg)](https://github.com/MichaelHein65/Formica/raw/refs/heads/main/docs/Formica.mp4)

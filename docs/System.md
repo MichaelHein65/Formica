@@ -1,5 +1,7 @@
 # Dein eigenes Formica
 
+[Read in English](Setup.md)
+
 Du möchtest beim Frühstück sehen, ob über Nacht eine Arbeiterin geschlüpft ist? Dafür genügt der Bericht im Browser. Für ein Display in der Küche brauchst du zusätzlich eine Anzeige, die den letzten bestätigten Stand kennt. Erst wenn mehrere Geräte unabhängig voneinander zugreifen sollen, lohnt sich ein gemeinsamer Dienst.
 
 | Einsatz | So fängst du an | Was du einplanen solltest |

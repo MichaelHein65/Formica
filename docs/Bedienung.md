@@ -1,5 +1,7 @@
 # Bedienung und Referenzaufbau
 
+[Read in English](User-guide.md)
+
 > Dieser Bericht beschreibt die ursprüngliche Installation. Ein frischer Klon startet lokal. Für den Einstieg siehe [Schnellstart](../README.md). Persönliche Sicherungen und Geräteparameter bleiben auf dem jeweiligen Rechner.
 
 Echtzeitsimulation einer Kolonie der Schwarzen Wegameise (*Lasius niger*). Die aktive Kolonie läuft auf dem Raspberry Pi 5. [Nächste Optimierungen und Abnahmekriterien](../Konzept/Optimierungsplan.md)

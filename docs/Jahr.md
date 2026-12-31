@@ -1,5 +1,7 @@
 # Ein Jahr in zwei Kolonien
 
+[Read in English](Year.md)
+
 Im Februar hat die warm gestartete Kolonie erst sieben Arbeiterinnen mehr als bei der Gründung. Im Nest liegen aber schon 80 Eier, 48 Larven und 31 Puppen. Bis Ende April steigt die Zahl der Arbeiterinnen auf 203. Wer das Wachstum früh erkennen möchte, sollte die Brut zählen.
 
 ![Die unteren Kammern im April](bilder/april.jpg)
